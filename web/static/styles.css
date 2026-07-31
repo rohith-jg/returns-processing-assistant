@@ -1,0 +1,751 @@
+/* ============================================================
+   Brimlo Support — design tokens
+
+   Palette (deliberately not the purple-gradient AI-chat look):
+     --ink-950   #0C0E12   app background — near-black, cool graphite-navy
+     --ink-850   #171A21   elevated surfaces, assistant bubble fill
+     --ink-700   #2B2F39   borders, dividers, input bar fill
+     --paper-100 #ECEEF2   user bubble fill, primary text-on-dark
+     --fog-400   #8A90A0   secondary/muted text, placeholders
+     --ember-500 #E2872F   signature accent — used sparingly (send button,
+                            focus ring, typing pulse, attach hover)
+
+   Type pairing:
+     display — "Instrument Serif" italic, for the brand wordmark only
+     body    — "Manrope", for everything else (deliberately not Inter)
+   ============================================================ */
+
+:root {
+  --backdrop: #020305;
+  --ink-950: #0c0e12;
+  --ink-900: #11141a;
+  --ink-850: #171a21;
+  --ink-800: #1c1f28;
+  --ink-700: #2b2f39;
+  --ink-600: #3a3f4b;
+  --paper-100: #eceef2;
+  --paper-050: #f6f7f9;
+  --fog-400: #8a90a0;
+  --fog-500: #6b7180;
+  --ember-500: #e2872f;
+  --ember-400: #ec9c4c;
+  --ember-600: #c56f1e;
+  --error-500: #d9634f;
+
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-body: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --radius-pill: 999px;
+
+  --shadow-ambient: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+  --shadow-ember-glow: 0 0 0 4px rgba(226, 135, 47, 0.16), 0 4px 20px -4px rgba(226, 135, 47, 0.35);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* [hidden] must always win over component display rules of equal
+   specificity (e.g. `.lightbox { display: flex }` vs the UA `[hidden]`
+   rule) — without this, toggling the `hidden` attribute alone doesn't
+   actually hide flex/grid elements. */
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--backdrop);
+  color: var(--paper-100);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+button,
+textarea,
+input {
+  font-family: inherit;
+  color: inherit;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ember-500);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ============================================================
+   App shell
+   ============================================================ */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-width: 780px;
+  margin: 0 auto;
+  background: var(--ink-950);
+  position: relative;
+}
+
+@media (min-width: 780px) {
+  .app {
+    margin: 28px auto;
+    height: calc(100dvh - 56px);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--ink-700);
+    box-shadow: 0 30px 90px -30px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.02);
+    overflow: hidden;
+  }
+}
+
+.topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 18px 22px 16px;
+  border-bottom: 1px solid var(--ink-800);
+  background: linear-gradient(to bottom, var(--ink-950) 0%, rgba(12, 14, 18, 0.9) 100%);
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.brand-mark {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 36px;
+  letter-spacing: 0.2px;
+  color: var(--paper-100);
+}
+
+.brand-sub {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fog-400);
+  letter-spacing: 0.02em;
+}
+
+.topbar-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fog-400);
+  letter-spacing: 0.01em;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #6fbf7b;
+  box-shadow: 0 0 0 3px rgba(111, 191, 123, 0.18);
+}
+
+/* ============================================================
+   Chat area
+   ============================================================ */
+
+.chat-shell {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.chat-scroll {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px 18px 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-700) transparent;
+}
+
+.chat-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.chat-scroll::-webkit-scrollbar-thumb {
+  background: var(--ink-700);
+  border-radius: 8px;
+}
+
+.messages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 100%;
+  justify-content: flex-end;
+}
+
+.intro {
+  margin: auto 0 20px;
+  padding: 24px 4px;
+  color: var(--fog-400);
+}
+
+.intro h1 {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 30px;
+  color: var(--paper-100);
+  margin: 0 0 8px;
+}
+
+.intro p {
+  margin: 0;
+  font-size: 14px;
+  max-width: 40ch;
+  line-height: 1.6;
+}
+
+/* ============================================================
+   Message bubbles — the signature "materialize" entrance and
+   the flat-corner tail cue are the two recurring visual motifs.
+   ============================================================ */
+
+.msg {
+  display: flex;
+  max-width: 88%;
+  animation: materialize 320ms var(--ease-out) both;
+}
+
+.msg-user {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.msg-assistant {
+  align-self: flex-start;
+  position: relative;
+}
+
+.bubble {
+  position: relative;
+  padding: 11px 15px;
+  border-radius: var(--radius-md);
+  font-size: 14.5px;
+  line-height: 1.55;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.msg-user .bubble {
+  background: var(--paper-100);
+  color: var(--ink-950);
+  border-bottom-right-radius: 4px;
+}
+
+.msg-assistant .bubble {
+  background: var(--ink-850);
+  color: var(--paper-100);
+  border: 1px solid var(--ink-800);
+  border-bottom-left-radius: 4px;
+}
+
+/* Signature detail: a brief ember glow that blooms behind a fresh
+   assistant reply and fades — a quiet "arrival" cue tied to the accent. */
+.msg-assistant.msg-enter .bubble::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  border-radius: inherit;
+  background: radial-gradient(circle at 18% 30%, rgba(226, 135, 47, 0.32), transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+  animation: ember-bloom 900ms var(--ease-out) both;
+}
+
+.bubble-text:empty {
+  display: none;
+}
+
+.bubble-images {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.bubble-images:has(> :only-child) {
+  grid-template-columns: 1fr;
+}
+
+.bubble-images img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 10px;
+  cursor: zoom-in;
+  display: block;
+  transition: transform 220ms var(--ease-out), filter 220ms var(--ease-out);
+  filter: brightness(0.96);
+}
+
+.bubble-images img:hover {
+  transform: scale(1.025);
+  filter: brightness(1.04);
+}
+
+.bubble-error {
+  color: var(--error-500);
+  border-color: rgba(217, 99, 79, 0.35) !important;
+}
+
+/* Typing indicator */
+
+.bubble-typing {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 14px 16px;
+}
+
+.bubble-typing .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ember-500);
+  box-shadow: 0 0 8px rgba(226, 135, 47, 0.55);
+  animation: breathe 1200ms ease-in-out infinite;
+}
+
+.bubble-typing .dot:nth-child(2) {
+  animation-delay: 160ms;
+}
+
+.bubble-typing .dot:nth-child(3) {
+  animation-delay: 320ms;
+}
+
+/* ============================================================
+   Jump-to-latest pill
+   ============================================================ */
+
+.jump-latest {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%) translateY(0);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--ink-600);
+  background: var(--ink-800);
+  color: var(--paper-100);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-ambient);
+  transition: transform 180ms var(--ease-spring), background 150ms;
+  animation: pill-in 220ms var(--ease-out) both;
+}
+
+.jump-latest:hover {
+  background: var(--ink-700);
+}
+
+.jump-latest svg {
+  color: var(--ember-500);
+}
+
+/* ============================================================
+   Dropzone overlay
+   ============================================================ */
+
+.dropzone-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(12, 14, 18, 0.82);
+  backdrop-filter: blur(3px);
+  animation: fade-in 150ms var(--ease-out) both;
+}
+
+.dropzone-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 36px 44px;
+  border-radius: var(--radius-lg);
+  border: 1.5px dashed var(--ember-500);
+  color: var(--paper-100);
+  font-weight: 600;
+  font-size: 14px;
+  background: rgba(226, 135, 47, 0.06);
+}
+
+.dropzone-card svg {
+  color: var(--ember-500);
+}
+
+/* ============================================================
+   Composer
+   ============================================================ */
+
+.composer {
+  flex: 0 0 auto;
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--ink-800);
+  background: var(--ink-950);
+}
+
+.attachments-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px 10px;
+}
+
+.attachment-thumb {
+  position: relative;
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--ink-700);
+  animation: pop-in 180ms var(--ease-spring) both;
+}
+
+.attachment-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.attachment-remove {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(12, 14, 18, 0.75);
+  color: var(--paper-100);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1;
+  transition: background 150ms;
+}
+
+.attachment-remove:hover {
+  background: var(--error-500);
+}
+
+.attachments-note {
+  margin: 0 0 8px 4px;
+  font-size: 12px;
+  color: var(--fog-400);
+  animation: fade-in 150ms both;
+}
+
+.composer-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 6px 6px 6px 8px;
+  background: var(--ink-850);
+  border: 1px solid var(--ink-700);
+  border-radius: 24px;
+  transition: border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+}
+
+/* Signature detail: the composer "lifts" toward the accent color on focus. */
+.composer-bar:focus-within {
+  border-color: var(--ember-500);
+  box-shadow: var(--shadow-ember-glow);
+}
+
+.icon-btn {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--fog-400);
+  cursor: pointer;
+  transition: color 160ms var(--ease-out), background 160ms var(--ease-out), transform 160ms var(--ease-spring);
+}
+
+.attach-btn:hover {
+  color: var(--ember-500);
+  background: rgba(226, 135, 47, 0.1);
+  transform: rotate(-8deg);
+}
+
+.attach-btn:active {
+  transform: rotate(-8deg) scale(0.92);
+}
+
+.message-input {
+  flex: 1 1 auto;
+  resize: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--paper-100);
+  font-size: 14.5px;
+  line-height: 1.5;
+  padding: 7px 4px;
+  max-height: 140px;
+}
+
+.message-input::placeholder {
+  color: var(--fog-500);
+}
+
+.send-btn {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background: var(--ember-500);
+  color: var(--ink-950);
+  transition: transform 160ms var(--ease-spring), background 160ms var(--ease-out), opacity 160ms;
+}
+
+.send-btn:hover:not(:disabled) {
+  background: var(--ember-400);
+  transform: scale(1.06);
+}
+
+.send-btn:active:not(:disabled) {
+  transform: scale(0.9);
+}
+
+.send-btn:disabled {
+  background: var(--ink-700);
+  color: var(--fog-500);
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   Lightbox
+   ============================================================ */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 7, 9, 0.92);
+  backdrop-filter: blur(6px);
+  animation: fade-in 180ms var(--ease-out) both;
+}
+
+.lightbox img {
+  max-width: min(92vw, 900px);
+  max-height: 86vh;
+  border-radius: 12px;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.7);
+  animation: pop-in 220ms var(--ease-spring) both;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--ink-700);
+  background: var(--ink-850);
+  color: var(--paper-100);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 150ms, transform 150ms var(--ease-spring);
+}
+
+.lightbox-close:hover {
+  background: var(--ink-700);
+  transform: scale(1.05);
+}
+
+/* ============================================================
+   Keyframes
+   ============================================================ */
+
+@keyframes materialize {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes ember-bloom {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  80%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pill-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+
+@media (max-width: 480px) {
+  .topbar {
+    padding: 14px 16px 12px;
+  }
+
+  .brand-mark {
+    font-size: 32px;
+  }
+
+  .chat-scroll {
+    padding: 14px 12px 8px;
+  }
+
+  .msg {
+    max-width: 92%;
+  }
+
+  .composer {
+    padding: 10px 10px calc(12px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 780px) {
+  .chat-scroll {
+    padding: 28px 26px 14px;
+  }
+
+  .composer {
+    padding: 14px 22px calc(18px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .msg-assistant.msg-enter .bubble::before {
+    display: none;
+  }
+}
